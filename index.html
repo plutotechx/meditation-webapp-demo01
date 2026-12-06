@@ -851,34 +851,6 @@
     if(mode==='xmas')  makeBanner('🎄 Merry Christmas 🎄','linear-gradient(90deg,rgba(160,20,20,.92),rgba(120,10,10,.92))','#ffd700');
     if(mode==='jan1')  makeBanner('🎆 Happy New Year 2027! 🎆','linear-gradient(90deg,rgba(50,38,0,.92),rgba(80,60,0,.92))','#ffd700');
 
-    // ── Countdown (NYE 18:00–23:59) ──
-    var cdEl=null, cdId=null;
-    if(mode==='nye'){
-      cdEl=document.createElement('div');
-      cdEl.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);'+
-        'background:rgba(10,8,0,.82);border:1px solid rgba(255,215,0,.55);border-radius:16px;'+
-        'padding:9px 22px;color:#ffd700;font-size:clamp(15px,2vw,18px);font-weight:800;'+
-        'z-index:20;text-align:center;pointer-events:none;backdrop-filter:blur(8px);white-space:nowrap;';
-      document.body.appendChild(cdEl);
-      function tickCD(){
-        var n=new Date();
-        var ny=new Date(n.getFullYear()+1,0,1,0,0,0);
-        var diff=ny-n;
-        if(diff<=0){
-          clearInterval(cdId); cdEl.remove(); mode='jan1';
-          root.style.setProperty('--btn','#c5942a');
-          makeBanner('🎆 Happy New Year 2027! 🎆','linear-gradient(90deg,rgba(50,38,0,.92),rgba(80,60,0,.92))','#ffd700');
-          for(var i=0;i<6;i++)(function(i){setTimeout(launchFW,i*450);})(i);
-          for(var j=0;j<100;j++) addConf(false);
-          startFWTimer(); return;
-        }
-        var hh=Math.floor(diff/3600000);
-        var mm2=Math.floor((diff%3600000)/60000);
-        var ss=Math.floor((diff%60000)/1000);
-        cdEl.textContent='🎆 นับถอยหลัง: '+String(hh).padStart(2,'0')+':'+String(mm2).padStart(2,'0')+':'+String(ss).padStart(2,'0');
-      }
-      tickCD(); cdId=setInterval(tickCD,1000);
-    }
 
     // ── Snowflakes ──
     var SNOW_N=mode==='winter'?30:60;
@@ -923,7 +895,7 @@
         a:Math.random()*.3+.65
       });
     }
-    if(mode==='jan1'){ for(var j=0;j<100;j++) addConf(true); }
+    if(mode==='jan1'){ for(var j=0;j<40;j++) addConf(true); }
     function tickConf(){
       for(var i=0;i<confs.length;i++){
         var c=confs[i]; c.y+=c.spd; c.x+=c.drift; c.ang+=c.spin;
@@ -946,7 +918,7 @@
       var x=W*.15+Math.random()*W*.7;
       var y=H*.08+Math.random()*H*.5;
       var col=FW_COL[Math.floor(Math.random()*FW_COL.length)];
-      var n=55+Math.floor(Math.random()*25);
+      var n=35+Math.floor(Math.random()*15);
       for(var i=0;i<n;i++){
         var ang=(Math.PI*2/n)*i+(Math.random()-.5)*.5;
         var spd=Math.random()*4+2;
@@ -971,8 +943,7 @@
       if(fwTimer)return;
       fwTimer=setInterval(function(){
         launchFW();
-        if(Math.random()<.35)setTimeout(launchFW,650);
-      },9000);
+      },16000);
     }
     if(mode==='jan1'){ launchFW(); startFWTimer(); }
 
