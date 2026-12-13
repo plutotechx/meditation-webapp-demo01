@@ -870,10 +870,10 @@
       catch(e){ t=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",hour12:false}); }
       var d=diff===0?"ตรงกับเวลาไทย":(diff>0?"เร็วกว่าไทย ":"ช้ากว่าไทย ")+hm(Math.abs(diff));
       el.className="tzline"+(diff?" diff":"");
-      el.innerHTML="<span>🌐 <b>"+(tz||"ไม่ทราบโซนเวลา")+"</b> ("+utc+")</span><span>🕒 "+t+" น.</span><span class=\"tzdiff\">"+d+"</span>";
+      el.innerHTML="<span>🌐 <b>"+(tz||"ไม่ทราบโซนเวลา")+"</b> ("+utc+")</span>";
     }
     sim.addEventListener("change",render);
-    render(); setInterval(render,30000);
+    render();
   })();
   document.getElementById("f").addEventListener("submit",function(e){
     e.stopImmediatePropagation(); e.preventDefault();
