@@ -758,6 +758,13 @@
     const payload=Object.fromEntries(fd.entries());
     payload.clientNow=new Date().toISOString();
     payload.tzOffsetMin=new Date().getTimezoneOffset();
+    payload.tzName=(function(){
+      try{
+        const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"Unknown";
+        const off=-new Date().getTimezoneOffset(), a=Math.abs(off);
+        return `${tz} (UTC${off<0?"-":"+"}${Math.floor(a/60)}${a%60?":"+pad2(a%60):""})`;
+      }catch(_){ return ""; }
+    })();
     try{
       const res=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       const out=await res.json().catch(()=>({}));
@@ -888,14 +895,14 @@
     function addConf(init){
       confs.push({
         x:Math.random()*W, y:init?Math.random()*H:-20,
-        w:Math.random()*10+5, h:Math.random()*5+3,
+        w:Math.random()*6+4, h:Math.random()*3+2,
         col:CONF_COL[Math.floor(Math.random()*CONF_COL.length)],
-        spd:Math.random()*2.5+1, drift:(Math.random()-.5)*1.5,
+        spd:Math.random()*1.5+.8, drift:(Math.random()-.5)*1.5,
         ang:Math.random()*Math.PI*2, spin:(Math.random()-.5)*.12,
-        a:Math.random()*.3+.65
+        a:Math.random()*.25+.45
       });
     }
-    if(mode==='jan1'){ for(var j=0;j<40;j++) addConf(true); }
+    if(mode==='jan1'){ for(var j=0;j<12;j++) addConf(true); }
     function tickConf(){
       for(var i=0;i<confs.length;i++){
         var c=confs[i]; c.y+=c.spd; c.x+=c.drift; c.ang+=c.spin;
@@ -918,7 +925,7 @@
       var x=W*.15+Math.random()*W*.7;
       var y=H*.08+Math.random()*H*.5;
       var col=FW_COL[Math.floor(Math.random()*FW_COL.length)];
-      var n=35+Math.floor(Math.random()*15);
+      var n=22+Math.floor(Math.random()*8);
       for(var i=0;i<n;i++){
         var ang=(Math.PI*2/n)*i+(Math.random()-.5)*.5;
         var spd=Math.random()*4+2;
@@ -943,7 +950,7 @@
       if(fwTimer)return;
       fwTimer=setInterval(function(){
         launchFW();
-      },16000);
+      },30000);
     }
     if(mode==='jan1'){ launchFW(); startFWTimer(); }
 
