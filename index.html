@@ -26,6 +26,17 @@
     h1{margin:0;font-size:22px}
     .muted{color:var(--muted);margin:0;line-height:1.55}
     #weekHeader{margin:0;color:rgba(234,240,255,.78);font-weight:800;}
+    #xmasTrees{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;display:flex;justify-content:space-between;padding:0 6px}
+    #xmasTrees svg{width:clamp(52px,11vw,92px);height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+    @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+    #xmasTrees .l{animation:tw 1.6s ease-in-out infinite}
+    #xmasTrees .l:nth-child(2n){animation-delay:.5s}
+    #xmasTrees .l:nth-child(3n){animation-delay:1s}
+    .tzline{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;
+      padding:6px 14px;border-radius:999px;font-size:13px;line-height:1.4;color:var(--muted);
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+    .tzline b{color:var(--text);font-weight:700}
+    .tzline.diff{background:rgba(245,197,66,.12);border-color:rgba(245,197,66,.45)}
     label{display:block;margin:12px 0 6px}
     select,input{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:var(--input);color:#fff;padding:12px 12px;outline:none}
     select option:disabled{ color:rgba(234,240,255,.35); }
@@ -233,6 +244,7 @@
         <h1>Update Daily Meditation</h1>
         <p class="muted">บันทึกข้อมูลการทำสมาธิ</p>
         <p class="muted" id="weekHeader">กำลังคำนวณช่วงสัปดาห์...</p>
+        <div id="tzLine" class="tzline" aria-live="polite"></div>
       </div>
 
       <form id="f">
@@ -446,6 +458,18 @@
     const sun=new Date(mon); sun.setDate(mon.getDate()+6);
     document.getElementById("weekHeader").textContent=
       `จันทร์ ${thaiDateLabelLocal(mon)} – อาทิตย์ ${thaiDateLabelLocal(sun)}`;
+  })();
+
+  // ===== TIMEZONE LINE =====
+  (function(){
+    const el=document.getElementById("tzLine");
+    try{
+      const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"ไม่ทราบโซนเวลา";
+      const off=-new Date().getTimezoneOffset(), a=Math.abs(off);
+      const utc=`UTC${off<0?"-":"+"}${Math.floor(a/60)}${a%60?":"+pad2(a%60):""}`;
+      el.innerHTML=`<span>🌐 <b>${tz}</b> (${utc})</span>`;
+      if(off!==420) el.classList.add("diff");
+    }catch(_){ el.style.display="none"; }
   })();
 
   // ===== LOG DATE OPTIONS =====
@@ -805,7 +829,7 @@
 
       } else {
         msg.className="msg bad";
-        msg.textContent="บันทึกไม่สำเร็จ ❌ "+(out.error||"unknown_error");
+        msg.textContent="บันทึกไม่สำเร็จ ❌ "+(out.hint||out.error||"unknown_error");
       }
     }catch(e){
       msg.className="msg bad";
@@ -856,6 +880,11 @@
       b.textContent=text; document.body.appendChild(b); return b;
     }
     if(mode==='xmas')  makeBanner('🎄 Merry Christmas 🎄','linear-gradient(90deg,rgba(160,20,20,.92),rgba(120,10,10,.92))','#ffd700');
+    if(mode==='xmas'){
+      var trees=document.createElement('div'); trees.id='xmasTrees';
+      trees.innerHTML='<svg viewBox="0 0 100 130" aria-hidden="true"><polygon points="50,6 54,18 67,18 57,26 61,38 50,31 39,38 43,26 33,18 46,18" fill="#ffd54a"/><polygon points="50,20 78,58 22,58" fill="#1f7a3d"/><polygon points="50,40 86,86 14,86" fill="#23903f"/><polygon points="50,62 94,112 6,112" fill="#2aa04b"/><rect x="44" y="112" width="12" height="14" fill="#7a4a24"/><circle class="l" cx="50" cy="44" r="3" fill="#ff5252"/><circle class="l" cx="40" cy="70" r="3.2" fill="#ffd54a"/><circle class="l" cx="62" cy="76" r="3.2" fill="#ff5252"/><circle class="l" cx="30" cy="100" r="3.4" fill="#5ab0ff"/><circle class="l" cx="52" cy="96" r="3.4" fill="#ffd54a"/><circle class="l" cx="74" cy="102" r="3.4" fill="#ff5252"/></svg><svg viewBox="0 0 100 130" aria-hidden="true"><polygon points="50,6 54,18 67,18 57,26 61,38 50,31 39,38 43,26 33,18 46,18" fill="#ffd54a"/><polygon points="50,20 78,58 22,58" fill="#1f7a3d"/><polygon points="50,40 86,86 14,86" fill="#23903f"/><polygon points="50,62 94,112 6,112" fill="#2aa04b"/><rect x="44" y="112" width="12" height="14" fill="#7a4a24"/><circle class="l" cx="50" cy="44" r="3" fill="#ff5252"/><circle class="l" cx="40" cy="70" r="3.2" fill="#ffd54a"/><circle class="l" cx="62" cy="76" r="3.2" fill="#ff5252"/><circle class="l" cx="30" cy="100" r="3.4" fill="#5ab0ff"/><circle class="l" cx="52" cy="96" r="3.4" fill="#ffd54a"/><circle class="l" cx="74" cy="102" r="3.4" fill="#ff5252"/></svg>';
+      document.body.appendChild(trees);
+    }
     if(mode==='jan1')  makeBanner('🎆 Happy New Year 2027! 🎆','linear-gradient(90deg,rgba(50,38,0,.92),rgba(80,60,0,.92))','#ffd700');
 
 
