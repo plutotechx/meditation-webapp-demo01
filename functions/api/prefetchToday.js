@@ -52,13 +52,15 @@ export async function onRequestGet({ request, env }) {
     let res, out;
     try {
       res = await fetch(gas.toString(), { method: "GET", signal: controller.signal });
-      out = await res.json().catch(() => ({}));
+      const raw = await res.text().catch(() => "");
+      try { out = JSON.parse(raw); } catch (_) { out = null; }
     } finally {
       clearTimeout(timer);
     }
 
-    if (!res.ok || out.ok === false) {
-      return json({ ok: false, error: out.error || `upstream_${res.status}` }, 500);
+    // ✅ ต้องได้ ok:true และมี data จริง (กัน null/HTML/{} ถูก cache เป็นสำเร็จ)
+    if (!res.ok || !out || out.ok !== true || !out.data) {
+      return json({ ok: false, error: out?.error || `upstream_${res.status}` }, 502);
     }
 
     // ── เก็บ cache ใหม่ (ทั้งกรณี _bust และไม่มี) ──

@@ -54,8 +54,10 @@ export async function onRequestGet(ctx) {
       try {
         if (attempt > 0) await new Promise(r => setTimeout(r, RETRY_DELAY));
         res = await fetchWithTimeout(gasUrl, FETCH_TIMEOUT);
-        out = await res.json().catch(() => ({}));
-        if (res.ok && out.ok !== false) break;
+        const raw = await res.text().catch(() => "");
+        try { out = JSON.parse(raw); } catch (_) { out = null; }
+        // ✅ ต้องได้ ok:true และมี sessions จริง (กัน null/HTML/{} ถูกนับเป็นสำเร็จ)
+        if (res.ok && out && out.ok === true && out.sessions) break;
       } catch (fetchErr) {
         if (attempt === 1) {
           const isTimeout = fetchErr?.name === "AbortError";
@@ -64,9 +66,14 @@ export async function onRequestGet(ctx) {
       }
     }
 
+    // ── ข้อมูลไม่สมบูรณ์ → ไม่ cache และแจ้ง error ──
+    if (!res?.ok || !out || out.ok !== true || !out.sessions) {
+      return json({ ok: false, error: out?.error || "gas_bad_response" }, 502);
+    }
+
     // ── Cache response ที่สำเร็จ ──
     const response = new Response(JSON.stringify(out), {
-      status: res.ok ? 200 : 500,
+      status: 200,
       headers: {
         "Content-Type":                "application/json; charset=utf-8",
         "Cache-Control":               `public, max-age=${CACHE_TTL}, s-maxage=${CACHE_TTL}`,
@@ -74,9 +81,7 @@ export async function onRequestGet(ctx) {
       },
     });
 
-    if (res.ok && out.ok !== false) {
-      ctx.waitUntil(cache.put(cacheKey, response.clone()));
-    }
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
     return response;
 
   } catch (e) {
