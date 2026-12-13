@@ -1,4 +1,4 @@
-// functions/api/submit.js — v3.1
+// functions/api/submit.js — v3.1 (+ tzName passthrough)
 // =====================================================================
 // CHANGELOG v1 → v3.0:
 //   [FIX] เพิ่ม retry 1 ครั้ง เมื่อ GAS timeout (cold start protection)
@@ -35,7 +35,7 @@ export async function onRequestPost(ctx) {
   const { request, env } = ctx;
   try {
     const body = await request.json().catch(() => ({}));
-    const { name, logDate, session, duration, weekday, clientNow, tzOffsetMin } = body || {};
+    const { name, logDate, session, duration, weekday, clientNow, tzOffsetMin, tzName } = body || {};
 
     if (!name || !logDate || !session || !duration) {
       return json({ ok: false, error: "missing_fields" }, 400);
@@ -110,7 +110,8 @@ export async function onRequestPost(ctx) {
       weekday: weekday || "",
       session, duration,
       clientNow: clientNow || "",
-      tzOffsetMin: off
+      tzOffsetMin: off,
+      tzName: String(tzName || "").slice(0, 80)
     };
 
     // ── Fetch with retry ──
