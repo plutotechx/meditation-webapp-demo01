@@ -233,6 +233,7 @@
         <h1>Update Daily Meditation</h1>
         <p class="muted">บันทึกข้อมูลการทำสมาธิ</p>
         <p class="muted" id="weekHeader">กำลังคำนวณช่วงสัปดาห์...</p>
+        <div id="tzLine" class="tzline" aria-live="polite"></div>
       </div>
 
       <form id="f">
@@ -818,6 +819,13 @@
     #xmasTrees .l{animation:tw 1.6s ease-in-out infinite}
     #xmasTrees .l:nth-child(2n){animation-delay:.5s}
     #xmasTrees .l:nth-child(3n){animation-delay:1s}
+    .tzline{justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;
+      padding:6px 14px;border-radius:999px;font-size:13px;line-height:1.4;color:var(--muted);
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+    .tzline b{color:var(--text);font-weight:700}
+    .tzline.diff{background:rgba(245,197,66,.12);border-color:rgba(245,197,66,.45)}
+    .tzline.diff .tzdiff{color:#f5c542;font-weight:700}
+    .tzline .tzdiff{font-weight:600}
     #demoBar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(8,12,22,.94);border-top:1px solid rgba(255,255,255,.18);padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
     #demoBar .lbl{width:100%;text-align:center;font-size:11px;color:rgba(234,240,255,.6)}
     #demoBar button{margin:0;width:auto;padding:8px 12px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.1);color:#eaf0ff;border:1px solid rgba(255,255,255,.18)}
@@ -825,6 +833,12 @@
   </style>
   <div id="demoBar">
     <div class="lbl">DEMO — ไฟล์ทดสอบเท่านั้น (ปุ่มบันทึกถูกปิดไว้)</div>
+    <select id="tzSim" style="width:auto;padding:7px 10px;font-size:13px;border-radius:10px">
+      <option value="">จำลอง timezone: ตามอุปกรณ์จริง</option>
+      <option>Asia/Bangkok</option><option>Asia/Tokyo</option><option>Asia/Kolkata</option>
+      <option>Asia/Dubai</option><option>Europe/Berlin</option><option>Europe/London</option>
+      <option>America/New_York</option><option>America/Los_Angeles</option><option>Australia/Sydney</option>
+    </select>
     <button data-m="off">ปกติ</button>
     <button data-m="winter">หิมะ ธ.ค.–ม.ค.</button>
     <button data-m="xmas">25 ธ.ค.</button>
@@ -833,6 +847,34 @@
   </div>
   <script>
   sessionStorage.setItem("skipGreetOnce","1");
+
+  (function(){
+    var TH_OFF=420, el=document.getElementById("tzLine"), sim=document.getElementById("tzSim");
+    function offOf(tz){
+      try{
+        var v=new Intl.DateTimeFormat("en-US",{timeZone:tz,timeZoneName:"longOffset"}).formatToParts(new Date())
+          .find(function(p){return p.type==="timeZoneName";}).value;
+        var m=v.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+        if(!m) return 0;
+        return (m[1]==="-"?-1:1)*(+m[2]*60+(+(m[3]||0)));
+      }catch(e){ return -new Date().getTimezoneOffset(); }
+    }
+    function hm(min){ var h=Math.floor(min/60), m=min%60; return (h?h+" ชม. ":"")+(m?m+" นาที":""); }
+    function render(){
+      var tz=sim.value||(Intl.DateTimeFormat().resolvedOptions().timeZone||"");
+      var off=sim.value?offOf(tz):-new Date().getTimezoneOffset();
+      var diff=off-TH_OFF, sign=off<0?"-":"+", a=Math.abs(off);
+      var utc="UTC"+sign+Math.floor(a/60)+(a%60?":"+String(a%60).padStart(2,"0"):"");
+      var t="";
+      try{ t=new Date().toLocaleTimeString("th-TH",{timeZone:tz||undefined,hour:"2-digit",minute:"2-digit",hour12:false}); }
+      catch(e){ t=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",hour12:false}); }
+      var d=diff===0?"ตรงกับเวลาไทย":(diff>0?"เร็วกว่าไทย ":"ช้ากว่าไทย ")+hm(Math.abs(diff));
+      el.className="tzline"+(diff?" diff":"");
+      el.innerHTML="<span>🌐 <b>"+(tz||"ไม่ทราบโซนเวลา")+"</b> ("+utc+")</span><span>🕒 "+t+" น.</span><span class=\"tzdiff\">"+d+"</span>";
+    }
+    sim.addEventListener("change",render);
+    render(); setInterval(render,30000);
+  })();
   document.getElementById("f").addEventListener("submit",function(e){
     e.stopImmediatePropagation(); e.preventDefault();
     var m=document.getElementById("msg"); m.className="msg bad"; m.textContent="โหมดทดสอบ: ไม่ได้บันทึกข้อมูลจริง";
